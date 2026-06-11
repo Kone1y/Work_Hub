@@ -14,26 +14,28 @@
 
 > **使用方式：** 每次新会话开始时，把这个文档给 Claude，说"继续 WorkHub 项目"即可。
 
-**当前进度：** 项目规划完成，尚未开始实现
+**当前进度：** Phase 1-5 代码编写完成，Phase 6-7 待实现
 
 | Phase | 内容 | Tasks | 状态 |
 |-------|------|-------|------|
-| Phase 1 | 项目脚手架与基础设施 | Task 1-5 | ⬜ 未开始 |
-| Phase 2 | 书签收藏模块 | Task 6-7 | ⬜ 未开始 |
-| Phase 3 | 智能笔记模块 | Task 8-9 | ⬜ 未开始 |
-| Phase 4 | 番茄钟 & 待办模块 | Task 10-11 | ⬜ 未开始 |
-| Phase 5 | 网页爬虫模块 | Task 12-14 | ⬜ 未开始 |
+| Phase 1 | 项目脚手架与基础设施 | Task 1-5 | ✅ 已完成 |
+| Phase 2 | 书签收藏模块 | Task 6-7 | ✅ 已完成 |
+| Phase 3 | 智能笔记模块 | Task 8-9 | ✅ 已完成 |
+| Phase 4 | 番茄钟 & 待办模块 | Task 10-11 | ✅ 已完成 |
+| Phase 5 | 网页爬虫模块 | Task 12-14 | ✅ 已完成 |
 | Phase 6 | AI 增强集成 | Task 15 | ⬜ 未开始 |
 | Phase 7 | 仪表盘与部署 | Task 16-17 | ⬜ 未开始 |
 
-**下次继续：** Task 1 - 初始化 Spring Boot 后端项目
+**下次继续：** Task 15 - AI 增强集成（或 Task 16 仪表盘 + Docker 部署）
 
-**当前环境状态：**（每次会话结束时更新）
-- Java 版本：？
-- Node.js 版本：？
-- Python 版本：？
-- Docker 状态：？
-- MySQL/Redis 运行状态：？
+**当前环境状态：**
+- Java 版本：21.0.4（Oracle JDK）
+- Maven 版本：3.9.9
+- Node.js 版本：20.18.1
+- npm 版本：10.8.2
+- Python 版本：3.12.7
+- Docker 版本：28.5.2
+- MySQL/Redis 运行状态：未启动（需 `docker-compose up -d mysql redis`）
 
 ---
 
@@ -2276,3 +2278,37 @@ workhub/
 - 前端框架选定 Vue 3 + Element Plus
 - AI 集成为轻度增强，不依赖 AI 也能正常使用
 - 项目为纯个人使用，不需要用户注册登录系统
+
+### 会话 2 — 2026-06-11（MVP 核心代码实现）
+
+**完成内容：**
+- Task 1: Spring Boot 3 项目初始化（pom.xml、启动类、配置文件）
+- Task 2: 统一响应 R、PageResult、BusinessException、GlobalExceptionHandler
+- Task 3: 插件系统 WorkHubPlugin 接口、PluginRegistry、PluginController
+- Task 4: Vue 3 + TypeScript + Element Plus + Pinia 前端初始化（布局、路由、API 封装）
+- Task 5: MySQL 建表 SQL（7张表）+ Docker Compose（MySQL + Redis）+ .env.example
+- Task 6: 书签模块后端（Entity、Mapper、Service、Controller、Plugin 注册）
+- Task 7: 书签模块前端（BookmarkView.vue 完整页面）
+- Task 8: 笔记模块后端（Note/NoteFolder/NoteTag 完整 CRUD）
+- Task 9: 笔记模块前端（文件夹树 + 笔记列表 + Markdown 编辑器 md-editor-v3）
+- Task 10: 番茄钟模块后端（Todo CRUD、番茄钟 Session、Redis 存储进行中状态、统计）
+- Task 11: 番茄钟模块前端（计时器 + 待办列表 + 统计面板）
+- Task 12: Python 爬虫微服务（FastAPI + httpx + BeautifulSoup）
+- Task 13: 爬虫模块 Java 后端（调用 Python 服务、任务管理、结果存储）
+- Task 14: 爬虫模块前端（URL 输入 + 模式选择 + 结果展示 + 历史任务）
+- Git 仓库初始化 + .gitignore
+
+**下次继续：** Task 15 - AI 增强集成，然后 Task 16-17 仪表盘 + Docker 完整部署
+
+**遇到的问题：**
+- pom.xml 中 java.version 需要用 21（用户实际版本），不是计划中的 17
+- Node.js 20.18.1 与 Vite 8 有版本警告（EBADENGINE），但不影响运行
+- 需要额外安装 `unplugin-auto-import`、`unplugin-vue-components`、`@types/node` 来支持 Element Plus 自动导入和 vite config 中的 path alias
+- MyBatis-Plus 需要单独添加 `MybatisPlusConfig` 配置分页插件，否则分页查询不生效
+- 爬虫模块 ScraperResult 的 data 字段是 JSON 类型，需要用 `@TableField(typeHandler = JacksonTypeHandler.class)` + `autoResultMap = true`
+
+**备注：**
+- 后端全部模块编译通过（`mvn compile` 验证）
+- 前端未实际启动验证（需要先启动 MySQL + Redis）
+- Python 爬虫服务未实际启动验证
+- Docker MySQL/Redis 未启动，所有后端功能尚未集成测试
