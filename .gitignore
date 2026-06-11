@@ -1,0 +1,16 @@
+node_modules/
+target/
+.DS_Store
+*.class
+*.jar
+.env
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Auto generated
+src/auto-imports.d.ts
+src/components.d.ts
