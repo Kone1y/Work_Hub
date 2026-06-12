@@ -11,6 +11,7 @@
         />
         <div class="note-actions">
           <el-button size="small" @click="goBack">返回</el-button>
+          <el-button size="small" @click="handleSummary" :loading="summaryLoading">AI 摘要</el-button>
           <el-button size="small" type="primary" @click="saveNote">保存</el-button>
           <el-button size="small" type="danger" @click="handleDelete">删除</el-button>
         </div>
@@ -31,12 +32,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import { getNote, updateNote, deleteNote as deleteNoteApi, type Note } from '@/api/note'
+import { getNote, updateNote, deleteNote as deleteNoteApi, generateSummary, type Note } from '@/api/note'
 
 const route = useRoute()
 const router = useRouter()
 const note = ref<Note | null>(null)
 const loading = ref(false)
+const summaryLoading = ref(false)
 
 async function fetchNote() {
   const id = Number(route.params.id)
@@ -60,6 +62,27 @@ async function handleDelete() {
   await deleteNoteApi(note.value!.id)
   ElMessage.success('已删除')
   goBack()
+}
+
+async function handleSummary() {
+  if (!note.value || !note.value.content) {
+    ElMessage.warning('笔记内容为空')
+    return
+  }
+  summaryLoading.value = true
+  try {
+    const summary = await generateSummary(note.value.id)
+    if (summary) {
+      note.value.summary = summary
+      ElMessage.success('摘要已生成')
+    } else {
+      ElMessage.info('AI 未配置，请设置 AI_API_KEY')
+    }
+  } catch {
+    ElMessage.error('生成摘要失败')
+  } finally {
+    summaryLoading.value = false
+  }
 }
 
 function goBack() {

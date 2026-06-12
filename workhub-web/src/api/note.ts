@@ -57,6 +57,10 @@ export function updateNote(id: number, data: {
   return request.put(`/notes/${id}`, data)
 }
 
+export function generateSummary(id: number) {
+  return request.post<any, string>(`/notes/${id}/summary`)
+}
+
 export function deleteNote(id: number) {
   return request.delete(`/notes/${id}`)
 }

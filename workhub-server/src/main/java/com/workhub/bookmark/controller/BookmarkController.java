@@ -1,5 +1,6 @@
 package com.workhub.bookmark.controller;
 
+import com.workhub.ai.AiService;
 import com.workhub.bookmark.entity.Bookmark;
 import com.workhub.bookmark.service.BookmarkService;
 import com.workhub.common.result.R;
@@ -14,6 +15,7 @@ import java.util.List;
 public class BookmarkController {
 
     private final BookmarkService bookmarkService;
+    private final AiService aiService;
 
     @GetMapping
     public R<PageResult<Bookmark>> list(
@@ -55,6 +57,21 @@ public class BookmarkController {
     @GetMapping("/tags")
     public R<List<String>> getAllTags() {
         return R.ok(bookmarkService.getAllTags());
+    }
+
+    @PostMapping("/suggest-tags")
+    public R<List<String>> suggestTags(@RequestBody SuggestTagsRequest req) {
+        Bookmark bookmark = bookmarkService.getById(req.getId());
+        List<String> tags = aiService.suggestTags(
+                bookmark.getTitle() != null ? bookmark.getTitle() : bookmark.getUrl(),
+                bookmark.getDescription()
+        );
+        return R.ok(tags);
+    }
+
+    @lombok.Data
+    public static class SuggestTagsRequest {
+        private Long id;
     }
 
     @lombok.Data

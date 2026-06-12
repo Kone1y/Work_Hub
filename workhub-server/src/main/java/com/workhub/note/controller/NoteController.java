@@ -1,5 +1,6 @@
 package com.workhub.note.controller;
 
+import com.workhub.ai.AiService;
 import com.workhub.common.result.R;
 import com.workhub.common.result.PageResult;
 import com.workhub.note.entity.Note;
@@ -15,6 +16,7 @@ import java.util.List;
 public class NoteController {
 
     private final NoteService noteService;
+    private final AiService aiService;
 
     // 笔记 CRUD
     @GetMapping("/notes")
@@ -52,6 +54,13 @@ public class NoteController {
     @GetMapping("/notes/tags")
     public R<List<String>> getAllTags() {
         return R.ok(noteService.getAllTags());
+    }
+
+    @PostMapping("/notes/{id}/summary")
+    public R<String> generateSummary(@PathVariable Long id) {
+        Note note = noteService.getById(id);
+        String summary = aiService.summarize(note.getContent(), 200);
+        return R.ok(summary);
     }
 
     // 文件夹 CRUD
