@@ -1,9 +1,12 @@
 <template>
   <div class="pomodoro-view">
+    <div class="page-title">
+      <h1>番茄钟</h1>
+    </div>
     <div class="pomodoro-layout">
       <!-- 左侧：番茄钟计时器 -->
       <div class="timer-section">
-        <div class="timer-display">
+        <div class="timer-ring">
           <div class="timer-circle">
             <span class="timer-time">{{ formatTime(remainingSeconds) }}</span>
           </div>
@@ -16,25 +19,22 @@
           </el-radio-group>
         </div>
         <div class="timer-actions">
-          <el-button type="primary" size="large" @click="handleStart" :disabled="isRunning">
-            {{ isRunning ? '进行中...' : '开始' }}
-          </el-button>
-          <el-button size="large" @click="handleStop" :disabled="!isRunning">结束</el-button>
-          <el-button size="large" @click="handleReset">重置</el-button>
+          <ArrowButton text="开始" :disabled="isRunning" @click="handleStart" />
+          <JellyButton text="结束" :disabled="!isRunning" @click="handleStop" />
+          <JellyButton text="重置" @click="handleReset" />
         </div>
-        <div class="stats-card">
-          <h4>今日统计</h4>
-          <div class="stats-row">
-            <span>专注时间</span>
-            <strong>{{ stats.focusMinutes || 0 }} 分钟</strong>
+        <div class="hover-cards">
+          <div class="hover-card purple">
+            <p class="hover-card-main">{{ stats.focusMinutes || 0 }} 分钟</p>
+            <p class="hover-card-sub">专注时间</p>
           </div>
-          <div class="stats-row">
-            <span>完成番茄</span>
-            <strong>{{ stats.completedSessions || 0 }} 个</strong>
+          <div class="hover-card pink">
+            <p class="hover-card-main">{{ stats.completedSessions || 0 }} 个</p>
+            <p class="hover-card-sub">完成番茄</p>
           </div>
-          <div class="stats-row">
-            <span>完成任务</span>
-            <strong>{{ stats.completedTodos || 0 }} 个</strong>
+          <div class="hover-card green">
+            <p class="hover-card-main">{{ stats.completedTodos || 0 }} 个</p>
+            <p class="hover-card-sub">完成任务</p>
           </div>
         </div>
       </div>
@@ -43,9 +43,9 @@
       <div class="todo-section">
         <div class="todo-header">
           <h3>待办事项</h3>
-          <el-button type="primary" size="small" @click="showAddDialog = true">添加任务</el-button>
+          <SparkleButton text="添加任务" sm @click="showAddDialog = true" />
         </div>
-        <div class="todo-list">
+        <div class="todo-list glass-card">
           <div v-for="todo in todos" :key="todo.id" class="todo-item">
             <el-checkbox
               :model-value="todo.completed"
@@ -55,9 +55,9 @@
               <span class="todo-title" :class="{ completed: todo.completed }">{{ todo.title }}</span>
               <el-tag size="small" :type="priorityType(todo.priority)">{{ priorityLabel(todo.priority) }}</el-tag>
             </div>
-            <el-button link type="danger" size="small" @click="handleDeleteTodo(todo.id)">
+            <button class="icon-btn danger" @click="handleDeleteTodo(todo.id)">
               <el-icon><Delete /></el-icon>
-            </el-button>
+            </button>
           </div>
           <el-empty v-if="todos.length === 0" description="暂无待办" />
         </div>
@@ -78,15 +78,15 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showAddDialog = false">取消</el-button>
-        <el-button type="primary" @click="handleAddTodo">添加</el-button>
+        <JellyButton text="取消" @click="showAddDialog = false" />
+        <ArrowButton text="添加" @click="handleAddTodo" />
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Delete } from '@element-plus/icons-vue'
 import {
@@ -109,6 +109,12 @@ const addForm = ref({ title: '', priority: 'medium' })
 let timerInterval: ReturnType<typeof setInterval> | null = null
 
 const duration = computed(() => DURATION_MAP[timerMode.value] || 25 * 60)
+
+watch(timerMode, (newMode) => {
+  if (!isRunning.value) {
+    remainingSeconds.value = DURATION_MAP[newMode] || 25 * 60
+  }
+})
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60)
@@ -223,27 +229,135 @@ onUnmounted(() => stopCountdown())
 </script>
 
 <style scoped>
-.pomodoro-view { padding: 20px; }
-.pomodoro-layout { display: flex; gap: 32px; }
-.timer-section { width: 320px; flex-shrink: 0; text-align: center; }
-.timer-circle {
-  width: 200px; height: 200px; border-radius: 50%;
-  border: 6px solid var(--el-color-primary);
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 24px;
+.pomodoro-view { padding: 24px; }
+.page-title h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 24px;
+  background: var(--wh-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
-.timer-time { font-size: 48px; font-weight: bold; font-family: monospace; color: var(--el-color-primary); }
-.timer-modes { margin-bottom: 16px; }
-.timer-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
-.stats-card { text-align: left; border: 1px solid var(--el-border-color-light); border-radius: 8px; padding: 16px; }
-.stats-card h4 { margin: 0 0 12px; font-size: 14px; }
-.stats-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.pomodoro-layout { display: flex; gap: 40px; }
+.timer-section { width: 320px; flex-shrink: 0; text-align: center; }
+.timer-ring {
+  width: 200px; height: 200px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 32px;
+  background: conic-gradient(from 0deg, rgba(124,58,237,0.2), rgba(236,72,153,0.2), rgba(124,58,237,0.2));
+  padding: 3px;
+}
+.timer-circle {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--wh-bg-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.timer-time {
+  font-size: 48px; font-weight: 700;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  background: var(--wh-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+}
+.timer-modes { margin-bottom: 20px; }
+.timer-actions {
+  display: flex; gap: 10px; justify-content: center; margin-bottom: 28px;
+}
+.hover-cards { display: flex; flex-direction: column; gap: 12px; }
+.hover-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  height: 80px;
+  width: 100%;
+  border-radius: 12px;
+  color: #fff;
+  cursor: default;
+  transition: 400ms;
+}
+.hover-card.purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.hover-card.pink { background: linear-gradient(135deg, #ec4899, #f472b6); }
+.hover-card.green { background: linear-gradient(135deg, #22c55e, #34d399); }
+.hover-card-main { font-size: 22px; font-weight: 700; margin: 0; }
+.hover-card-sub { font-size: 13px; margin: 2px 0 0; opacity: 0.9; }
+.hover-card:hover { transform: scale(1.08); }
+.hover-cards:hover > .hover-card:not(:hover) {
+  filter: blur(8px);
+  transform: scale(0.95);
+}
 .todo-section { flex: 1; }
-.todo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.todo-header h3 { margin: 0; }
-.todo-list { border: 1px solid var(--el-border-color-light); border-radius: 8px; padding: 8px; }
-.todo-item { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 4px; }
-.todo-item:hover { background: var(--el-fill-color-light); }
+.todo-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+}
+.todo-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--wh-text-primary); }
+.todo-list {
+  border: 1px solid var(--wh-border-subtle);
+  border-radius: var(--wh-radius-lg);
+  padding: 8px;
+}
+.todo-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: var(--wh-radius-sm);
+  transition: background 0.15s ease;
+}
+.todo-item:hover { background: var(--wh-bg-card-hover); }
 .todo-content { flex: 1; display: flex; align-items: center; gap: 8px; }
-.todo-title.completed { text-decoration: line-through; color: var(--el-text-color-secondary); }
+.todo-title { color: var(--wh-text-primary); font-size: 14px; }
+.todo-title.completed { text-decoration: line-through; color: var(--wh-text-muted); }
+.icon-btn {
+  background: none; border: none; cursor: pointer; padding: 4px;
+  color: var(--wh-text-muted); transition: color 0.15s ease; font-size: 16px;
+}
+.icon-btn:hover { color: var(--wh-color-red); }
+
+/* Timer Glow Animation */
+.timer-ring {
+  position: relative;
+}
+.timer-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(124,58,237,0.25), rgba(236,72,153,0.25), rgba(124,58,237,0.25));
+  filter: blur(12px);
+  animation: timer-pulse 3s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes timer-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Enhanced Todo Items */
+.todo-item {
+  position: relative;
+  border-left: 3px solid transparent;
+  transition: all 0.25s ease;
+}
+.todo-item:hover {
+  border-left-color: var(--wh-color-purple);
+  background: rgba(124, 58, 237, 0.08) !important;
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.06);
+}
+
+/* Enhanced Todo Header */
+.todo-header h3 {
+  background: var(--wh-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Enhanced Todo Panel */
+.todo-list {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--wh-bg-card), var(--wh-bg-card)) padding-box,
+              linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.15)) border-box;
+}
 </style>

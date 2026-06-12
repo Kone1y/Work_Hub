@@ -27,19 +27,29 @@ onMounted(() => pluginStore.fetchPlugins())
 <style scoped>
 .app-layout {
   height: 100vh;
+  background-color: var(--wh-bg-primary);
 }
 .el-aside {
-  border-right: 1px solid var(--el-border-color-light);
+  width: var(--wh-sidebar-width) !important;
+  background-color: var(--wh-sidebar-bg) !important;
+  border-right: 1px solid var(--wh-border-subtle) !important;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .el-header {
-  border-bottom: 1px solid var(--el-border-color-light);
+  height: var(--wh-header-height) !important;
+  background-color: rgba(15, 15, 26, 0.6) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--wh-border-subtle) !important;
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  height: 56px;
+  padding: 0 24px;
+  z-index: 10;
 }
 .el-main {
+  background-color: var(--wh-bg-primary);
   overflow-y: auto;
+  padding: 0;
 }
 </style>

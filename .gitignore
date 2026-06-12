@@ -14,3 +14,12 @@ dist/
 # Auto generated
 src/auto-imports.d.ts
 src/components.d.ts
+
+# Python
+__pycache__/
+*.pyc
+
+# Dev logs (internal)
+deployment-log.md
+implementation-plan.md
+design-spec.md

@@ -10,14 +10,14 @@
           @blur="saveNote"
         />
         <div class="note-actions">
-          <el-button size="small" @click="goBack">返回</el-button>
-          <el-button size="small" @click="handleSummary" :loading="summaryLoading">AI 摘要</el-button>
-          <el-button size="small" type="primary" @click="saveNote">保存</el-button>
-          <el-button size="small" type="danger" @click="handleDelete">删除</el-button>
+          <JellyButton text="返回" sm @click="goBack" />
+          <SparkleButton text="AI 摘要" sm :loading="summaryLoading" @click="handleSummary" />
+          <ArrowButton text="保存" sm @click="saveNote" />
+          <JellyButton text="删除" sm danger @click="handleDelete" />
         </div>
       </div>
       <div class="note-editor">
-        <MdEditor v-model="note.content" :style="{ height: 'calc(100vh - 200px)' }" @onSave="saveNote" />
+        <MdEditor v-model="note.content" :style="{ height: 'calc(100vh - 200px)' }" theme="dark" @onSave="saveNote" />
       </div>
       <div class="note-footer">
         {{ note.wordCount }} 字 · 更新于 {{ note.updatedAt }}
@@ -55,6 +55,7 @@ async function saveNote() {
     content: note.value.content,
   })
   note.value.wordCount = note.value.content.length
+  ElMessage.success('已保存')
 }
 
 async function handleDelete() {
@@ -94,10 +95,37 @@ watch(() => route.params.id, fetchNote)
 </script>
 
 <style scoped>
-.note-edit { padding: 20px; }
-.note-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.note-header :deep(.el-input__wrapper) { box-shadow: none !important; font-size: 20px; font-weight: 600; }
+.note-edit { padding: 24px; }
+.note-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.note-header :deep(.el-input__wrapper) {
+  box-shadow: none !important; font-size: 20px; font-weight: 600;
+  background: transparent !important; border-color: transparent !important;
+}
+.note-header :deep(.el-input__wrapper:hover) { border-color: transparent !important; }
 .note-actions { margin-left: auto; display: flex; gap: 8px; }
-.note-editor { margin-bottom: 8px; }
-.note-footer { font-size: 12px; color: var(--el-text-color-secondary); }
+.note-editor {
+  margin-bottom: 8px; border-radius: var(--wh-radius-lg);
+  overflow: hidden; border: 1px solid var(--wh-border-subtle);
+}
+.note-editor :deep(.md-editor) {
+  --md-bk-color: var(--wh-bg-secondary);
+  border: none !important;
+  border-radius: 0 !important;
+}
+.note-footer { font-size: 12px; color: var(--wh-text-muted); padding: 8px 0; }
+
+/* Animated Gradient Border on Editor */
+.note-editor {
+  border: 1px solid transparent !important;
+  background: linear-gradient(var(--wh-bg-secondary), var(--wh-bg-secondary)) padding-box,
+              linear-gradient(135deg, rgba(124,58,237,0.25), rgba(236,72,153,0.25)) border-box;
+  transition: all 0.4s ease;
+}
+.note-editor:focus-within {
+  background: linear-gradient(var(--wh-bg-secondary), var(--wh-bg-secondary)) padding-box,
+              linear-gradient(135deg, rgba(124,58,237,0.5), rgba(236,72,153,0.5)) border-box;
+  box-shadow: 0 0 30px rgba(124, 58, 237, 0.1);
+}
 </style>

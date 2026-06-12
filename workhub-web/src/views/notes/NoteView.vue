@@ -1,5 +1,8 @@
 <template>
   <div class="note-view">
+    <div class="page-title">
+      <h1>智能笔记</h1>
+    </div>
     <div class="note-layout">
       <div class="sidebar">
         <div class="sidebar-header">
@@ -15,18 +18,18 @@
           >
             <el-icon><Folder /></el-icon>
             <span>{{ folder.name }}</span>
-            <el-icon class="delete-btn" @click.stop="handleDeleteFolder(folder.id)"><Delete /></el-icon>
+            <button class="icon-btn danger" @click.stop="handleDeleteFolder(folder.id)"><Delete /></button>
           </div>
           <div class="folder-item" :class="{ active: selectedFolder === null }" @click="selectFolder(null)">
             <el-icon><Document /></el-icon>
             <span>全部笔记</span>
           </div>
         </div>
-        <el-button size="small" style="margin-top: 8px" @click="showFolderDialog = true">新建文件夹</el-button>
+        <JellyButton text="新建文件夹" sm @click="showFolderDialog = true" />
       </div>
 
       <div class="note-list">
-        <el-button type="primary" size="small" @click="handleCreateNote">新建笔记</el-button>
+        <SparkleButton text="新建笔记" sm @click="handleCreateNote" />
         <div class="note-items">
           <div
             v-for="note in notes"
@@ -46,8 +49,8 @@
     <el-dialog v-model="showFolderDialog" title="新建文件夹" width="360px">
       <el-input v-model="newFolderName" placeholder="文件夹名称" />
       <template #footer>
-        <el-button @click="showFolderDialog = false">取消</el-button>
-        <el-button type="primary" @click="handleCreateFolder">创建</el-button>
+        <JellyButton text="取消" @click="showFolderDialog = false" />
+        <ArrowButton text="创建" @click="handleCreateFolder" />
       </template>
     </el-dialog>
   </div>
@@ -58,7 +61,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Folder, Document, Delete } from '@element-plus/icons-vue'
-import { getNotes, getFolders, createFolder, deleteFolder, type Note, type NoteFolder } from '@/api/note'
+import { getNotes, getFolders, createFolder, createNote, deleteFolder, type Note, type NoteFolder } from '@/api/note'
 
 const router = useRouter()
 const notes = ref<Note[]>([])
@@ -136,27 +139,86 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.note-view { padding: 20px; height: 100%; }
-.note-layout { display: flex; gap: 16px; height: calc(100vh - 120px); }
-.sidebar { width: 200px; flex-shrink: 0; border-right: 1px solid var(--el-border-color-light); padding-right: 16px; }
-.sidebar-header { margin-bottom: 12px; }
-.folder-tree { max-height: calc(100% - 80px); overflow-y: auto; }
-.folder-item {
-  display: flex; align-items: center; gap: 6px; padding: 6px 8px;
-  cursor: pointer; border-radius: 4px; font-size: 14px;
+.note-view { padding: 24px; height: 100%; }
+.page-title h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 20px;
+  background: var(--wh-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
-.folder-item:hover { background: var(--el-fill-color-light); }
-.folder-item.active { background: var(--el-color-primary-light-9); color: var(--el-color-primary); }
-.folder-item .delete-btn { margin-left: auto; font-size: 12px; opacity: 0; transition: opacity 0.2s; }
-.folder-item:hover .delete-btn { opacity: 1; }
+.note-layout { display: flex; gap: 20px; height: calc(100vh - 120px); }
+.sidebar { width: 200px; flex-shrink: 0; }
+.sidebar-header { margin-bottom: 12px; }
+.folder-tree { max-height: calc(100% - 80px); overflow-y: auto; margin-bottom: 12px; }
+.folder-item {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  cursor: pointer; border-radius: var(--wh-radius-sm); font-size: 14px;
+  color: var(--wh-text-secondary); transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+.folder-item:hover {
+  background: var(--wh-bg-card); color: var(--wh-text-primary);
+}
+.folder-item.active {
+  background: var(--wh-gradient-subtle); color: var(--wh-color-purple);
+  border-color: rgba(124, 58, 237, 0.2);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.08);
+}
+.folder-item .el-icon { font-size: 16px; }
+.folder-item .icon-btn {
+  margin-left: auto; background: none; border: none; cursor: pointer;
+  font-size: 12px; color: var(--wh-text-muted); opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.folder-item:hover .icon-btn { opacity: 1; }
+.folder-item .icon-btn:hover { color: var(--wh-color-red); }
 .note-list { flex: 1; min-width: 0; }
 .note-items { margin-top: 12px; }
 .note-item {
-  padding: 12px; border-bottom: 1px solid var(--el-border-color-lighter);
-  cursor: pointer;
+  padding: 14px 16px; border-radius: var(--wh-radius-md); cursor: pointer;
+  margin-bottom: 4px; border: 1px solid transparent; transition: all 0.15s ease;
 }
-.note-item:hover { background: var(--el-fill-color-light); }
-.note-item.active { background: var(--el-color-primary-light-9); }
-.note-item-title { font-size: 14px; font-weight: 500; }
-.note-item-meta { font-size: 12px; color: var(--el-text-color-secondary); margin-top: 4px; }
+.note-item:hover { background: var(--wh-bg-card); }
+.note-item.active {
+  background: var(--wh-gradient-subtle); border-color: rgba(124, 58, 237, 0.2);
+}
+.note-item-title { font-size: 14px; font-weight: 500; color: var(--wh-text-primary); }
+.note-item-meta { font-size: 12px; color: var(--wh-text-muted); margin-top: 4px; }
+
+/* Enhanced Folder Items */
+.folder-item {
+  position: relative;
+  overflow: hidden;
+}
+.folder-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 0;
+  background: var(--wh-gradient-primary);
+  border-radius: 0 2px 2px 0;
+  transition: height 0.25s ease;
+}
+.folder-item:hover::before { height: 60%; }
+.folder-item.active::before { height: 70%; }
+
+/* Enhanced Note Items */
+.note-item {
+  position: relative;
+  border-left: 3px solid transparent;
+  transition: all 0.25s ease;
+}
+.note-item:hover {
+  border-left-color: var(--wh-color-purple);
+  background: rgba(124, 58, 237, 0.06) !important;
+}
+.note-item.active {
+  border-left-color: var(--wh-color-purple);
+}
 </style>

@@ -97,6 +97,7 @@ public class PomodoroServiceImpl implements PomodoroService {
         PomodoroSession session = new PomodoroSession();
         session.setTodoId(todoId);
         session.setType(type != null ? type : "work");
+        session.setDuration(0);
         session.setCompleted(false);
         session.setStartedAt(LocalDateTime.now());
         sessionMapper.insert(session);
