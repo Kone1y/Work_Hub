@@ -14,7 +14,7 @@
 
 > **使用方式：** 每次新会话开始时，把这个文档给 Claude，说"继续 WorkHub 项目"即可。
 
-**当前进度：** Phase 1-5 代码编写完成，Phase 6-7 待实现
+**当前进度：** Phase 1-7 全部完成（MVP 功能 + 部署配置），待集成测试
 
 | Phase | 内容 | Tasks | 状态 |
 |-------|------|-------|------|
@@ -23,10 +23,10 @@
 | Phase 3 | 智能笔记模块 | Task 8-9 | ✅ 已完成 |
 | Phase 4 | 番茄钟 & 待办模块 | Task 10-11 | ✅ 已完成 |
 | Phase 5 | 网页爬虫模块 | Task 12-14 | ✅ 已完成 |
-| Phase 6 | AI 增强集成 | Task 15 | ⬜ 未开始 |
-| Phase 7 | 仪表盘与部署 | Task 16-17 | ⬜ 未开始 |
+| Phase 6 | AI 增强集成 | Task 15 | ✅ 已完成 |
+| Phase 7 | 仪表盘与部署 | Task 16-17 | ✅ 已完成 |
 
-**下次继续：** Task 15 - AI 增强集成（或 Task 16 仪表盘 + Docker 部署）
+**下次继续：** 集成测试（启动 MySQL/Redis → 启动后端 → 启动前端 → 启动爬虫服务 → 验证全部功能）
 
 **当前环境状态：**
 - Java 版本：21.0.4（Oracle JDK）
@@ -2312,3 +2312,36 @@ workhub/
 - 前端未实际启动验证（需要先启动 MySQL + Redis）
 - Python 爬虫服务未实际启动验证
 - Docker MySQL/Redis 未启动，所有后端功能尚未集成测试
+
+### 会话 3 — 2026-06-12（AI 集成 + 仪表盘 + Docker 部署）
+
+**完成内容：**
+- Task 15: AI 增强服务
+  - AiService 接口 + AiServiceImpl（调用 OpenAI 兼容 API）
+  - AiDisabledService（AI 未配置时的空实现）
+  - @ConditionalOnProperty 实现按配置自动切换
+  - 书签模块添加 AI 标签推荐接口（POST /bookmarks/suggest-tags）
+  - 笔记模块添加 AI 摘要接口（POST /notes/{id}/summary）
+  - 笔记前端 NoteEditView 添加"AI 摘要"按钮
+- Task 16: 仪表盘页面
+  - 后端 DashboardController 聚合各模块概览数据
+  - 前端 DashboardView 展示 4 个卡片（书签/笔记/番茄钟/爬虫）
+- Task 17: Docker 完整部署
+  - workhub-server/Dockerfile（多阶段构建：Maven 编译 + JRE 运行）
+  - workhub-web/Dockerfile（Node 构建 + Nginx 部署）
+  - scraper-service/Dockerfile（Python FastAPI）
+  - workhub-web/nginx.conf（SPA 路由 + API 反向代理）
+  - docker-compose.yml 完整版（5 个服务 + 健康检查 + 依赖管理）
+
+**下次继续：** 集成测试——启动 MySQL/Redis → 启动后端 → 启动前端 → 启动爬虫 → 逐模块验证功能
+
+**遇到的问题：**
+- @ConditionalOnProperty 注解不支持 `havingValue = "true"` 赋值语法，必须使用 `havingValue = "true"` 或 `name="enabled", havingValue="true"` 带完整参数名
+- mvn compile 出现 Lombok getter/setter 找不到的问题，清除 target 目录后解决（旧 class 文件缓存）
+- Java 21 与计划中的 Java 17 版本差异：Dockerfile 需要用 eclipse-temurin-21 而非 17
+
+**备注：**
+- 所有 17 个 Task 代码编写完成
+- 后端编译验证通过
+- 前端和 Python 服务尚未实际运行验证
+- AI 功能需要配置 AI_API_KEY 才能使用，未配置时降级为空实现
